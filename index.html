@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Review Link Generator</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 32px 28px;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  }
+  h1 {
+    font-size: 22px;
+    margin: 0 0 4px;
+    color: #0f172a;
+  }
+  p.sub {
+    margin: 0 0 24px;
+    color: #64748b;
+    font-size: 14px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+  }
+  input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus {
+    border-color: #22c55e;
+  }
+  .hint {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 6px;
+  }
+  .result {
+    margin-top: 20px;
+    padding: 16px;
+    background: #f0fdf4;
+    border: 1.5px solid #bbf7d0;
+    border-radius: 10px;
+    display: none;
+  }
+  .result.show { display: block; }
+  .result-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #166534;
+    margin-bottom: 6px;
+  }
+  .result-link {
+    font-size: 13px;
+    color: #15803d;
+    word-break: break-all;
+    font-family: monospace;
+    line-height: 1.5;
+  }
+  button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 13px;
+    background: #16a34a;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button:hover { background: #15803d; }
+  button:active { transform: scale(0.98); }
+  .copy-btn {
+    margin-top: 10px;
+    background: #0f172a;
+    padding: 10px;
+    font-size: 13px;
+  }
+  .copy-btn:hover { background: #1e293b; }
+  .copied {
+    background: #16a34a !important;
+  }
+  .error {
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 8px;
+    display: none;
+  }
+  .error.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>⭐ Review Link Generator</h1>
+  <p class="sub">Paste a Google Place ID, get a direct review link.</p>
+
+  <label for="placeInput">Place ID</label>
+  <input type="text" id="placeInput" placeholder="e.g. ChIJgUbEo8cfqokR5lP9WhDaM">
+  <div class="hint">Starts with "ChIJ" — found via Google's Place ID finder or Maps.</div>
+  <div class="error" id="errorMsg">Please enter a Place ID first.</div>
+
+  <button onclick="generateLink()">Generate Link</button>
+
+  <div class="result" id="resultBox">
+    <div class="result-label">Your review link:</div>
+    <div class="result-link" id="resultLink"></div>
+    <button class="copy-btn" id="copyBtn" onclick="copyLink()">Copy Link</button>
+  </div>
+</div>
+
+<script>
+function generateLink() {
+  const input = document.getElementById('placeInput').value.trim();
+  const errorMsg = document.getElementById('errorMsg');
+  const resultBox = document.getElementById('resultBox');
+  const resultLink = document.getElementById('resultLink');
+
+  if (!input) {
+    errorMsg.classList.add('show');
+    resultBox.classList.remove('show');
+    return;
+  }
+
+  errorMsg.classList.remove('show');
+
+  // Handle if user pastes a full URL with placeid= in it, or just the raw ID
+  let placeId = input;
+  const match = input.match(/placeid=([^&\s]+)/i);
+  if (match) {
+    placeId = match[1];
+  }
+
+  const link = `https://search.google.com/local/writereview?placeid=${placeId}`;
+  resultLink.textContent = link;
+  resultBox.classList.add('show');
+}
+
+function copyLink() {
+  const text = document.getElementById('resultLink').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    const original = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = original;
+      btn.classList.remove('copied');
+    }, 1500);
+  });
+}
+
+document.getElementById('placeInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') generateLink();
+});
+</script>
+
+</body>
+</html>
